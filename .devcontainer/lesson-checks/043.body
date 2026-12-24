@@ -11,6 +11,11 @@ public class RelateTool {
     static Map<String, Object> runCypher(
             String query, Map<String, Object> params, String path, boolean readOnly, int maxRows) {
         Map<String, Object> output = new LinkedHashMap<>();
+        if (maxRows < 0) {
+            // Check the cap first, so a bad value never reaches a write.
+            output.put("error", Map.of("type", "IllegalArgumentException", "message", "maxRows must be zero or more"));
+            return output;
+        }
         try (Database db = readOnly ? Database.openReadOnly(path) : Database.open(path);
              Database.Connection conn = db.connect()) {
             var result = conn.query(query, params);
