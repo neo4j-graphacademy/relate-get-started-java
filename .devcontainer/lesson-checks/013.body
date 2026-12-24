@@ -1,0 +1,5 @@
+cat > people.cypher <<'EOT'
+MERGE (o:Person {name: 'Oskar'}) SET o.role = 'engineer';
+MERGE (m:Person {name: 'Michael'}) SET m.role = 'engineer';
+MERGE (w:Person {name: 'Will'}) SET w.role = 'maintainer';
+EOT

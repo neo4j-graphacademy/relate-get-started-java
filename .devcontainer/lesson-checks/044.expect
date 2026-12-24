@@ -1,0 +1,5 @@
+{
+  "columns" : [ "person", "role" ],
+  "rows" : [ [ "Michael", "engineer" ], [ "Oskar", "engineer" ] ],
+  "truncated" : true
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Relate Java Lab",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "LAB_DIR": "${containerWorkspaceFolder}/lab",
+    "RELATE_LOAD_CSV_DIR": "${containerWorkspaceFolder}/lab/import"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "README.md"
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ],
+      "settings": {
+        "terminal.integrated.cwd": "${workspaceFolder}/lab",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
+      }
+    }
+  }
+}

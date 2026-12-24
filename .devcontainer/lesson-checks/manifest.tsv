@@ -1,0 +1,52 @@
+file	1-install-relate	Lesson 1: Install Relate for Java	lessons	src/main/java/Version.java	001
+bash	1-install-relate	Lesson 1: Install Relate for Java	lessons	mvn -q compile exec:java "-Dexec.mainClass=Version"	002
+file	1-install-relate	Lesson 1: Install Relate for Java	lessons	src/main/java/Session.java	003
+bash	1-install-relate	Lesson 1: Install Relate for Java	lessons	mvn -q compile exec:java "-Dexec.mainClass=Session"	004
+file	1-install-relate	Lesson 1: Install Relate for Java	lessons	src/main/java/TypeCheck.java	005
+bash	1-install-relate	Lesson 1: Install Relate for Java	lessons	mvn -q compile exec:java "-Dexec.mainClass=TypeCheck"	006
+file	1-install-relate	Lesson 1: Install Relate for Java	lessons	src/main/java/Demo.java	007
+bash	1-install-relate	Lesson 1: Install Relate for Java	lessons	mvn -q compile exec:java "-Dexec.mainClass=Demo"	008
+file	1-install-relate	Lesson 1: Install Relate for Java	lessons	src/main/java/Rows.java	009
+bash	1-install-relate	Lesson 1: Install Relate for Java	lessons	mvn -q compile exec:java "-Dexec.mainClass=Rows"	010
+file	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	src/main/java/Seed.java	011
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mvn -q compile exec:java "-Dexec.mainClass=Seed"	012
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	cat > people.cypher <<'EOT'	013
+file	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	src/main/java/RunScript.java	014
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mvn -q compile exec:java "-Dexec.mainClass=RunScript"	015
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mvn -q compile exec:java "-Dexec.mainClass=Seed"	016
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mkdir -p import	017
+file	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	src/main/java/LoadCsv.java	018
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mvn -q compile exec:java "-Dexec.mainClass=LoadCsv"	019
+file	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	src/main/java/LoadRows.java	020
+bash	3-seed-data	Lesson 3: Seed Data From Different Sources	lessons	mvn -q compile exec:java "-Dexec.mainClass=LoadRows"	021
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/Write.java	022
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=Write"	023
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/Read.java	024
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=Read"	025
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/Role.java	026
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=Role"	027
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/People.java	028
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=People"	029
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/Errors.java	030
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=Errors"	031
+file	4-write-and-read	Lesson 4: Write and Read Data	lessons	src/main/java/Transaction.java	032
+bash	4-write-and-read	Lesson 4: Write and Read Data	lessons	mvn -q compile exec:java "-Dexec.mainClass=Transaction"	033
+file	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	src/main/java/Seed.java	034
+bash	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	mkdir -p import	035
+bash	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	mvn -q compile exec:java "-Dexec.mainClass=Seed"	036
+file	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	src/main/java/Load.java	037
+bash	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	mvn -q compile exec:java "-Dexec.mainClass=Load"	038
+file	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	src/main/java/Count.java	039
+bash	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	mvn -q compile exec:java "-Dexec.mainClass=Count"	040
+file	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	src/main/java/NotInGraph.java	041
+bash	5-c-load-two-sources	Challenge 5: Load a Graph From Two Sources	challenge	mvn -q compile exec:java "-Dexec.mainClass=NotInGraph"	042
+file	6-agent	Lesson 6: Write and Read With an Agent	challenge	src/main/java/RelateTool.java	043
+bash	6-agent	Lesson 6: Write and Read With an Agent	challenge	mvn -q compile exec:java "-Dexec.mainClass=RelateTool"	044
+file	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	src/main/java/AddProject.java	045
+bash	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	mvn -q compile exec:java "-Dexec.mainClass=AddProject"	046
+file	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	src/main/java/AddPerson.java	047
+bash	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	mvn -q compile exec:java "-Dexec.mainClass=AddPerson"	048
+file	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	src/main/java/Team.java	049
+bash	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	mvn -q compile exec:java "-Dexec.mainClass=Team"	050
+file	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	src/main/java/Refused.java	051
+bash	7-add-data-ask-questions	Lesson 7: Add Data, Then Ask Questions	challenge	mvn -q compile exec:java "-Dexec.mainClass=Refused"	052

@@ -1,0 +1,3 @@
+ClientException
+42N02
+semantic error: ParameterMissing: Expected parameter(s): name

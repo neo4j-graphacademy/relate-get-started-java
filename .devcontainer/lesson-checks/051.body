@@ -1,0 +1,17 @@
+import ai.relatedb.ClientException;
+import ai.relatedb.Database;
+
+public class Refused {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            try {
+                conn.query("MERGE (:Person {name: 'Test'})");
+            } catch (ClientException error) {
+                System.out.println(error.getClass().getSimpleName());
+                System.out.println(error.getGqlStatus());
+                System.out.println(error.isRetryable());
+            }
+        }
+    }
+}

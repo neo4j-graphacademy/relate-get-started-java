@@ -1,0 +1,25 @@
+import java.util.List;
+import java.util.Map;
+
+import ai.relatedb.Database;
+
+public class Seed {
+    public static void main(String[] args) {
+        List<Map<String, Object>> people = List.of(
+            Map.of("name", "Oskar", "role", "engineer"),
+            Map.of("name", "Michael", "role", "engineer"),
+            Map.of("name", "Will", "role", "maintainer"));
+
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query("""
+                UNWIND $people AS person
+                MERGE (p:Person {name: person.name})
+                SET p.role = person.role
+                """, Map.of("people", people));
+
+            var count = conn.query("MATCH (p:Person) RETURN count(p) AS people");
+            System.out.println(count.rows().get(0).get(0) + " people in the graph");
+        }
+    }
+}

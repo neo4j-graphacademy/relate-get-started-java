@@ -1,0 +1,38 @@
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import ai.relatedb.Database;
+import ai.relatedb.RelateException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class RelateTool {
+    /** Runs one Cypher statement and returns a result an agent can parse. */
+    static Map<String, Object> runCypher(
+            String query, Map<String, Object> params, String path, boolean readOnly, int maxRows) {
+        Map<String, Object> output = new LinkedHashMap<>();
+        try (Database db = readOnly ? Database.openReadOnly(path) : Database.open(path);
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(query, params);
+            List<List<Object>> rows = result.rows();
+            output.put("columns", result.columns());
+            output.put("rows", rows.subList(0, Math.min(rows.size(), maxRows)));
+            output.put("truncated", rows.size() > maxRows);
+        } catch (RelateException error) {
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("type", error.getClass().getSimpleName());
+            details.put("gqlStatus", error.getGqlStatus());
+            details.put("retryable", error.isRetryable());
+            details.put("message", error.getMessage());
+            output.put("error", details);
+        }
+        return output;
+    }
+
+    public static void main(String[] args) throws Exception {
+        var result = runCypher(
+            "MATCH (p:Person) RETURN p.name AS person, p.role AS role ORDER BY person",
+            Map.of(), "./team.rl", true, 2);
+        System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(result));
+    }
+}

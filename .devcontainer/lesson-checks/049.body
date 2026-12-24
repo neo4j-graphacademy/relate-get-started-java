@@ -1,0 +1,17 @@
+import ai.relatedb.Database;
+
+public class Team {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query("""
+                MATCH (p:Person)-[w:WORKS_ON]->(proj:Project)
+                RETURN p.name AS person, proj.name AS project, w.since AS since
+                ORDER BY since
+                """);
+            for (var row : result.rows()) {
+                System.out.println(row.get(0) + " " + row.get(1) + " " + row.get(2));
+            }
+        }
+    }
+}

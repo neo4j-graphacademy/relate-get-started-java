@@ -1,0 +1,13 @@
+import ai.relatedb.Database;
+
+public class AddProject {
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query("MERGE (:Project {name: 'Neo4j'})");
+
+            var count = conn.query("MATCH (proj:Project {name: 'Neo4j'}) RETURN count(proj) AS projects");
+            System.out.println("projects named Neo4j: " + count.rows().get(0).get(0));
+        }
+    }
+}

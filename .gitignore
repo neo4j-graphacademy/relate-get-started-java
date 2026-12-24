@@ -1,0 +1,28 @@
+# Student work lives in lab/ and never belongs in git. The Maven project files stay.
+lab/src/main/java/*
+!lab/src/main/java/.gitkeep
+lab/import/*
+!lab/import/.gitkeep
+lab/target/
+lab/*.csv
+lab/*.cypher
+
+# Relate databases and their server token files, wherever they end up.
+*.rl
+*.rl.auth-token
+
+# Java
+target/
+*.class
+*.jar
+hs_err_pid*
+.gradle/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+.DS_Store
+.env
+.env.*

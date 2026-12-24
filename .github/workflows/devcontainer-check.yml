@@ -1,0 +1,51 @@
+name: Dev container check
+
+# Builds the dev container the way Codespaces does and replays every lesson in it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".devcontainer/**"
+      - "lab/**"
+      - ".github/workflows/devcontainer-check.yml"
+  pull_request:
+    paths:
+      - ".devcontainer/**"
+      - "lab/**"
+      - ".github/workflows/devcontainer-check.yml"
+  schedule:
+    - cron: "23 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned:
+    name: Pinned Relate client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container and replay every lesson
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: lab-check --full
+
+  latest:
+    # The lessons pin the Relate client in pom.xml. This job catches a new
+    # release that breaks a lesson.
+    name: Latest Relate client
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay every lesson against the newest release
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            latest="$(curl -fsSL https://repo1.maven.org/maven2/ai/relatedb/relate/maven-metadata.xml | sed -n 's#.*<release>\(.*\)</release>.*#\1#p')"
+            echo "newest release: ${latest}"
+            LAB_RELATE_VERSION="${latest}" lab-check --full

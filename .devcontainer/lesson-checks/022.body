@@ -1,0 +1,16 @@
+import ai.relatedb.Database;
+
+public class Write {
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(
+                "MERGE (p:Person {name: 'Andreas'}) SET p.role = 'designer'");
+            System.out.println("query type: " + result.getQueryType());
+            System.out.println("bookmark: " + result.getBookmark());
+
+            var count = conn.query("MATCH (p:Person) RETURN count(p) AS people");
+            System.out.println("people: " + count.rows().get(0).get(0));
+        }
+    }
+}

@@ -1,0 +1,20 @@
+import ai.relatedb.Database;
+
+public class Transaction {
+    static Object count(Database.Connection conn) {
+        return conn.query("MATCH (p:Person {name: 'Draft'}) RETURN count(p) AS people")
+            .rows().get(0).get(0);
+    }
+
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.begin();
+            conn.query("MERGE (:Person {name: 'Draft'})");
+            System.out.println("people named Draft inside the transaction: " + count(conn));
+            conn.rollback();
+
+            System.out.println("people named Draft after the rollback: " + count(conn));
+        }
+    }
+}

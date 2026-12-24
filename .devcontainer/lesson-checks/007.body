@@ -1,0 +1,26 @@
+import ai.relatedb.Database;
+
+public class Demo {
+    public static void main(String[] args) {
+        // Write. A path that does not exist yet is created.
+        try (Database db = Database.open("./demo.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query("""
+                CREATE (:Person {name: 'Oskar'})
+                  -[:WORKS_ON {since: 2024}]->(:Project {name: 'relate'})
+                """);
+        }
+
+        // Read. A read-only database cannot change.
+        try (Database db = Database.openReadOnly("./demo.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query("""
+                MATCH (p:Person)-[w:WORKS_ON]->(proj:Project)
+                RETURN p.name AS person, proj.name AS project, w.since AS since
+                """);
+            for (var row : result.rows()) {
+                System.out.println(row.get(0) + " " + row.get(1) + " " + row.get(2));
+            }
+        }
+    }
+}

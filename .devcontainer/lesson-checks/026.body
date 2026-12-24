@@ -1,0 +1,15 @@
+import java.util.Map;
+
+import ai.relatedb.Database;
+
+public class Role {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(
+                "MATCH (p:Person {name: $name}) RETURN p.role AS role",
+                Map.of("name", "Will"));
+            System.out.println(result.rows().isEmpty() ? "no such person" : result.rows().get(0).get(0));
+        }
+    }
+}

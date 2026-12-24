@@ -1,0 +1,19 @@
+import ai.relatedb.Database;
+
+public class Load {
+    static final String LOAD_CONTRIBUTIONS = """
+        LOAD CSV WITH HEADERS FROM 'contributions.csv' AS row
+        MATCH (p:Person {name: row.contributor})
+        MERGE (proj:Project {name: row.repo})
+        SET proj.language = row.language
+        MERGE (p)-[w:WORKS_ON]->(proj)
+        SET w.since = toInteger(row.year)
+        """;
+
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query(LOAD_CONTRIBUTIONS);
+        }
+    }
+}

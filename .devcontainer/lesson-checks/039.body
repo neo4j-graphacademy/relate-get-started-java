@@ -1,0 +1,21 @@
+import java.util.Map;
+
+import ai.relatedb.Database;
+
+public class Count {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var relationships = conn.query(
+                "MATCH ()-[w:WORKS_ON]->() RETURN count(w) AS relationships");
+
+            var people = conn.query("""
+                MATCH (p:Person)-[:WORKS_ON]->(:Project {name: $project})
+                RETURN count(p) AS people
+                """, Map.of("project", "relate"));
+
+            System.out.println("relationships: " + relationships.rows().get(0).get(0));
+            System.out.println("people: " + people.rows().get(0).get(0));
+        }
+    }
+}

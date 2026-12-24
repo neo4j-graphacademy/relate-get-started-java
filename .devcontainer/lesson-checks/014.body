@@ -1,0 +1,24 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+
+import ai.relatedb.Database;
+
+public class RunScript {
+    public static void main(String[] args) throws Exception {
+        String script = Files.readString(Path.of("people.cypher"));
+        List<String> statements = Arrays.stream(script.split(";"))
+            .map(String::strip)
+            .filter(part -> !part.isEmpty())
+            .toList();
+
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            for (String statement : statements) {
+                conn.query(statement);
+            }
+            System.out.println(statements.size() + " statements run");
+        }
+    }
+}

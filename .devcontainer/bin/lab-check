@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# lab-check: confirm the Relate Java lab works.
+#
+#   lab-check          check Java, Maven, relate and the lab folder
+#   lab-check --full   also replay every lesson and challenge in a scratch folder
+#
+# The full check works in a temporary folder and never touches your lab files.
+# Set LAB_RELATE_VERSION to replay the lessons against a different Relate client
+# release than the one in pom.xml.
+# Exit code 0 means every check passed.
+set -uo pipefail
+
+SHARE="${LAB_SHARE:-/usr/local/share/relate-lab}"
+CHECKS="${SHARE}/lesson-checks"
+passed=0
+failed=0
+skipped=0
+
+ok() { passed=$((passed + 1)); printf '  ok    %s\n' "$1"; }
+fail() {
+  failed=$((failed + 1))
+  printf '  FAIL  %s\n' "$1"
+  if [ -n "${2:-}" ]; then printf '%s\n' "$2" | sed 's/^/          /'; fi
+}
+note() { printf '  note  %s\n' "$1"; }
+
+# Maven and the JVM print warnings of their own. They are not program output.
+program_output() { tr -d '\r' | grep -vE '^(Picked up |WARNING)' || true; }
+
+# Copy the Maven project into a folder, optionally pinning another client release.
+prepare_project() {
+  local dir="$1"
+  mkdir -p "${dir}/src/main/java" "${dir}/import"
+  [ -f "${dir}/pom.xml" ] && return 0
+  cp "${SHARE}/pom.xml" "${dir}/pom.xml"
+  cp -r "${SHARE}/.mvn" "${dir}/.mvn"
+  if [ -n "${LAB_RELATE_VERSION:-}" ]; then
+    sed -i -e "/<artifactId>relate<\/artifactId>/{n;s#<version>[^<]*</version>#<version>${LAB_RELATE_VERSION}</version>#;}" "${dir}/pom.xml"
+  fi
+}
+
+pinned_version() {
+  sed -n '/<artifactId>relate<\/artifactId>/{n;s#.*<version>\(.*\)</version>.*#\1#p;}' "${SHARE}/pom.xml" | head -1
+}
+
+quick_checks() {
+  echo
+  echo "Java and Maven"
+  local java_major
+  java_major="$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1)"
+  if [ -n "${java_major}" ] && [ "${java_major}" -ge 17 ]; then
+    ok "Java ${java_major} ($(command -v java))"
+  else
+    fail "Java 17 or later" "found: $(java -version 2>&1 | head -1)"
+  fi
+  if command -v mvn >/dev/null 2>&1; then
+    ok "$(mvn --version 2>/dev/null | head -1 | tr -d '\r')"
+  else
+    fail "Maven is installed" "mvn is not on your PATH."
+    return 1
+  fi
+
+  echo
+  echo "Relate"
+  if command -v relate >/dev/null 2>&1; then
+    ok "$(relate --version 2>/dev/null | head -1) (command line tool)"
+  else
+    note "the relate command line tool is not installed. Only lab-seed and the agent lesson need it."
+  fi
+
+  local scratch actual pinned
+  scratch="$(mktemp -d -t lab-check-XXXXXX)"
+  prepare_project "${scratch}"
+  cat > "${scratch}/src/main/java/Version.java" <<'JAVA'
+import ai.relatedb.Database;
+
+public class Version {
+    public static void main(String[] args) {
+        try (Database db = Database.open(":memory:");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(
+                "CALL dbms.components() YIELD name, versions "
+                    + "WHERE name = 'Relate' RETURN versions[0] AS version");
+            System.out.println(result.rows().get(0).get(0));
+        }
+    }
+}
+JAVA
+  if actual="$(cd "${scratch}" && mvn --batch-mode -q compile exec:java -Dexec.mainClass=Version 2>&1 | program_output)" \
+     && [ -n "${actual}" ] && ! printf '%s' "${actual}" | grep -q 'ERROR'; then
+    ok "the Relate Java client loads and runs a query (release ${actual})"
+    pinned="${LAB_RELATE_VERSION:-$(pinned_version)}"
+    if [ -n "${pinned}" ] && [ "${actual}" != "${pinned}" ]; then
+      note "the engine reports ${actual} and the pom pins ${pinned}."
+    fi
+  else
+    fail "the Relate Java client loads and runs a query" "${actual}"
+  fi
+  rm -rf "${scratch}"
+
+  echo
+  echo "Lab folder"
+  if [ -n "${LAB_DIR:-}" ] && [ -d "${LAB_DIR}" ] && [ -w "${LAB_DIR}" ]; then
+    ok "lab folder exists and is writable (${LAB_DIR})"
+    if [ -f "${LAB_DIR}/pom.xml" ]; then
+      ok "the lab folder holds the Maven project (pom.xml)"
+    else
+      fail "the lab folder holds the Maven project" "pom.xml is missing from ${LAB_DIR}. Rebuild the Codespace."
+    fi
+  else
+    fail "lab folder exists and is writable" "LAB_DIR='${LAB_DIR:-}'. Run: lab-reset --init"
+  fi
+  if [ -n "${RELATE_LOAD_CSV_DIR:-}" ]; then
+    ok "RELATE_LOAD_CSV_DIR is set (${RELATE_LOAD_CSV_DIR})"
+  else
+    note "RELATE_LOAD_CSV_DIR is not set in this terminal. LOAD CSV needs it."
+  fi
+  return 0
+}
+
+full_checks() {
+  local manifest="${CHECKS}/manifest.tsv"
+  if [ ! -f "${manifest}" ]; then
+    fail "lesson checks are installed" "${manifest} is missing. Rebuild the container."
+    return
+  fi
+  local work current="" kind lesson title dir label id cwd expect output script
+  work="$(mktemp -d -t lab-check-full-XXXXXX)"
+  while IFS=$'\t' read -r kind lesson title dir label id; do
+    [ -z "${kind}" ] && continue
+    if [ "${lesson}" != "${current}" ]; then
+      current="${lesson}"
+      echo
+      echo "${title}"
+    fi
+    cwd="${work}/${dir}"
+    prepare_project "${cwd}"
+    if [ "${kind}" = "file" ]; then
+      mkdir -p "$(dirname "${cwd}/${label}")"
+      cp "${CHECKS}/${id}.body" "${cwd}/${label}"
+      continue
+    fi
+    script="${work}/step.sh"
+    cp "${CHECKS}/${id}.body" "${script}"
+    output="$(cd "${cwd}" && RELATE_LOAD_CSV_DIR="${cwd}/import" bash "${script}" 2>&1)"
+    local status=$?
+    output="$(printf '%s\n' "${output}" | program_output)"
+    if [ "${status}" -ne 0 ]; then
+      fail "${label}" "exit code ${status}"$'\n'"${output}"
+    elif [ -f "${CHECKS}/${id}.expect" ]; then
+      expect="$(tr -d '\r' < "${CHECKS}/${id}.expect")"
+      if [ "$(printf '%s' "${output}" | sed -e 's/[[:space:]]*$//')" = "$(printf '%s' "${expect}" | sed -e 's/[[:space:]]*$//')" ]; then
+        ok "${label}"
+      else
+        fail "${label}" "expected:"$'\n'"${expect}"$'\n'"actual:"$'\n'"${output}"
+      fi
+    else
+      ok "${label}"
+    fi
+  done < "${manifest}"
+  rm -rf "${work}"
+}
+
+main() {
+  local full=0 arg
+  for arg in "$@"; do
+    case "${arg}" in
+      -h | --help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; return 0 ;;
+      --full) full=1 ;;
+      *) echo "lab-check: unknown option: ${arg}" >&2; return 2 ;;
+    esac
+  done
+
+  local can_run=0
+  quick_checks && can_run=1
+  if [ "${full}" -eq 1 ] && [ "${can_run}" -eq 1 ]; then
+    full_checks
+  fi
+
+  echo
+  echo "${passed} passed, ${failed} failed"
+  if [ "${failed}" -eq 0 ]; then
+    if [ "${full}" -eq 1 ]; then
+      echo "Every lesson and challenge runs in this environment."
+    else
+      echo "The lab is ready. For an end-to-end test of every lesson, run: lab-check --full"
+    fi
+    return 0
+  fi
+  return 1
+}
+
+main "$@"

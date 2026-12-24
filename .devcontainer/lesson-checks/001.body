@@ -1,0 +1,13 @@
+import ai.relatedb.Database;
+
+public class Version {
+    public static void main(String[] args) {
+        try (Database db = Database.open(":memory:");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(
+                "CALL dbms.components() YIELD name, versions "
+                    + "WHERE name = 'Relate' RETURN versions[0] AS version");
+            System.out.println(result.rows().get(0).get(0));
+        }
+    }
+}

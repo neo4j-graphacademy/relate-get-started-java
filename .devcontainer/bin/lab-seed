@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# lab-seed: rebuild team.rl so you can start a lesson without redoing the ones before it.
+#
+#   lab-seed 4           team.rl as Lesson 3 leaves it, ready for Lesson 4
+#   lab-seed 6           team.rl as Challenge 5 leaves it, ready for Lesson 6
+#   lab-seed 7           the same, ready for Lesson 7
+#   lab-seed 7 --force   replace a team.rl that already exists
+#
+# It writes one file, team.rl, in the folder you are in. Nothing else changes.
+# It uses the relate command line tool, so no Java program has to run first.
+set -euo pipefail
+
+usage() {
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+force=0
+stage=""
+for arg in "$@"; do
+  case "${arg}" in
+    -h | --help) usage; exit 0 ;;
+    --force) force=1 ;;
+    4 | 6 | 7) stage="${arg}" ;;
+    *) echo "lab-seed: expected 4, 6 or 7, got: ${arg}" >&2; exit 2 ;;
+  esac
+done
+if [ -z "${stage}" ]; then
+  usage >&2
+  exit 2
+fi
+
+if ! command -v relate >/dev/null 2>&1; then
+  echo "lab-seed: the relate command line tool is not installed. See https://relatedb.ai/docs/get-started/install/" >&2
+  exit 1
+fi
+
+target="team.rl"
+if [ -e "${target}" ]; then
+  if [ "${force}" -ne 1 ]; then
+    echo "lab-seed: $(pwd)/${target} already exists. Add --force to replace it." >&2
+    exit 1
+  fi
+  rm -f "${target}"
+fi
+
+people="UNWIND [{name: 'Oskar', role: 'engineer'}, {name: 'Michael', role: 'engineer'}, {name: 'Will', role: 'maintainer'}] AS person MERGE (p:Person {name: person.name}) SET p.role = person.role"
+
+# Lesson 3: import/works_on.csv
+works_on="UNWIND [{person: 'Oskar', project: 'relate', since: 2024}, {person: 'Michael', project: 'relate', since: 2023}, {person: 'Will', project: 'relate', since: 2021}] AS row MATCH (p:Person {name: row.person}) MERGE (proj:Project {name: row.project}) MERGE (p)-[w:WORKS_ON]->(proj) SET w.since = row.since"
+
+# Challenge 5: import/contributions.csv, duplicate and misspelt rows included
+contributions="UNWIND [{contributor: 'Oskar', repo: 'relate', year: 2024, language: 'Rust'}, {contributor: 'Michael', repo: 'relate', year: 2023, language: 'Rust'}, {contributor: 'Michael', repo: 'relate', year: 2023, language: 'Rust'}, {contributor: 'Will', repo: 'relate', year: 2021, language: 'Rust'}, {contributor: 'Michael', repo: 'opencypher-tck', year: 2022, language: 'Gherkin'}, {contributor: 'Michaell', repo: 'relate', year: 2020, language: 'Rust'}] AS row MATCH (p:Person {name: row.contributor}) MERGE (proj:Project {name: row.repo}) SET proj.language = row.language MERGE (p)-[w:WORKS_ON]->(proj) SET w.since = row.year"
+
+run() {
+  if ! output="$(RELATE_TELEMETRY=0 relate query --database "./${target}" "$1" 2>&1)"; then
+    echo "lab-seed: ${output}" >&2
+    if printf '%s' "${output}" | grep -qi 'locked'; then
+      echo "lab-seed: another program has team.rl open. Stop it and try again." >&2
+    fi
+    rm -f "${target}"
+    exit 1
+  fi
+}
+
+run "${people}"
+if [ "${stage}" = "4" ]; then
+  run "${works_on}"
+else
+  run "${contributions}"
+fi
+
+echo "lab-seed: wrote $(pwd)/${target}, ready for Lesson ${stage}"

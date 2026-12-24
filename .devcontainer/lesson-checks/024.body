@@ -1,0 +1,14 @@
+import ai.relatedb.Database;
+
+public class Read {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query(
+                "MATCH (p:Person) RETURN p.name AS person, p.role AS role");
+            for (var row : result.rows()) {
+                System.out.println(row.get(0) + " " + row.get(1));
+            }
+        }
+    }
+}

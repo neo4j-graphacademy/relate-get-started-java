@@ -1,0 +1,17 @@
+import ai.relatedb.ClientException;
+import ai.relatedb.Database;
+
+public class Errors {
+    public static void main(String[] args) {
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            try {
+                conn.query("MATCH (p:Person {name: $name}) RETURN p.role AS role");
+            } catch (ClientException error) {
+                System.out.println(error.getClass().getSimpleName());
+                System.out.println(error.getGqlStatus());
+                System.out.println(error.getMessage());
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import ai.relatedb.Database;
+
+public class NotInGraph {
+    public static void main(String[] args) throws Exception {
+        // The first column of every line after the header is the contributor.
+        List<String> lines = Files.readAllLines(Path.of("import/contributions.csv"));
+        Set<String> names = new TreeSet<>();
+        for (String line : lines.subList(1, lines.size())) {
+            names.add(line.split(",")[0]);
+        }
+
+        try (Database db = Database.openReadOnly("./team.rl");
+             Database.Connection conn = db.connect()) {
+            var result = conn.query("""
+                UNWIND $names AS name
+                OPTIONAL MATCH (p:Person {name: name})
+                WITH name, p WHERE p IS NULL
+                RETURN name
+                """, Map.of("names", List.copyOf(names)));
+            for (var row : result.rows()) {
+                System.out.println("not in the graph: " + row.get(0));
+            }
+        }
+    }
+}

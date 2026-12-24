@@ -1,0 +1,10 @@
+mkdir -p import
+cat > import/contributions.csv <<'EOT'
+contributor,repo,year,language
+Oskar,relate,2024,Rust
+Michael,relate,2023,Rust
+Michael,relate,2023,Rust
+Will,relate,2021,Rust
+Michael,opencypher-tck,2022,Gherkin
+Michaell,relate,2020,Rust
+EOT

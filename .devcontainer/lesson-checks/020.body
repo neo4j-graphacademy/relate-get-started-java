@@ -1,0 +1,31 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import ai.relatedb.Database;
+
+public class LoadRows {
+    public static void main(String[] args) throws Exception {
+        // Skip the header line, then split each line into its three columns.
+        List<String> lines = Files.readAllLines(Path.of("import/works_on.csv")).stream().skip(1).toList();
+        List<Map<String, Object>> rows = lines.stream().map(line -> {
+            String[] cells = line.split(",");
+            return Map.<String, Object>of("person", cells[0], "project", cells[1], "since", cells[2]);
+        }).toList();
+
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query("""
+                UNWIND $rows AS row
+                MATCH (p:Person {name: row.person})
+                MERGE (proj:Project {name: row.project})
+                MERGE (p)-[w:WORKS_ON]->(proj)
+                SET w.since = toInteger(row.since)
+                """, Map.of("rows", rows));
+
+            var count = conn.query("MATCH ()-[w:WORKS_ON]->() RETURN count(w) AS relationships");
+            System.out.println(rows.size() + " rows read, " + count.rows().get(0).get(0) + " relationships in the graph");
+        }
+    }
+}

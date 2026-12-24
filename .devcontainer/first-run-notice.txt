@@ -1,0 +1,14 @@
+
+  Relate Java Lab is ready.
+
+  You are in the lab folder. Run the lesson commands here.
+  The Relate Java client is already downloaded. Try it:
+      mvn -q compile exec:java "-Dexec.mainClass=Version"
+
+  code src/main/java/Demo.java   create or open a file in the editor
+  lab-check                      confirm the environment works
+  lab-reset                      empty the lab folder and start over
+  lab-seed 4 | 6 | 7             rebuild team.rl for a later lesson
+
+  README.md has the rest.
+

@@ -1,0 +1,7 @@
+mkdir -p import
+cat > import/works_on.csv <<'EOT'
+person,project,since
+Oskar,relate,2024
+Michael,relate,2023
+Will,relate,2021
+EOT

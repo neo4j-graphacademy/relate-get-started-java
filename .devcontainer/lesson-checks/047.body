@@ -1,0 +1,16 @@
+import java.util.Map;
+
+import ai.relatedb.Database;
+
+public class AddPerson {
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query("""
+                MERGE (p:Person {name: $name}) SET p.role = $role
+                MERGE (proj:Project {name: $project})
+                MERGE (p)-[w:WORKS_ON]->(proj) SET w.since = $since
+                """, Map.of("name", "Emil", "role", "engineer", "project", "Neo4j", "since", 2007));
+        }
+    }
+}

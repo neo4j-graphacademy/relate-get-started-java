@@ -1,0 +1,21 @@
+import ai.relatedb.Database;
+
+public class LoadCsv {
+    static final String LOAD_WORKS_ON = """
+        LOAD CSV WITH HEADERS FROM 'works_on.csv' AS row
+        MATCH (p:Person {name: row.person})
+        MERGE (proj:Project {name: row.project})
+        MERGE (p)-[w:WORKS_ON]->(proj)
+        SET w.since = toInteger(row.since)
+        """;
+
+    public static void main(String[] args) {
+        try (Database db = Database.open("./team.rl");
+             Database.Connection conn = db.connect()) {
+            conn.query(LOAD_WORKS_ON);
+
+            var count = conn.query("MATCH ()-[w:WORKS_ON]->() RETURN count(w) AS relationships");
+            System.out.println(count.rows().get(0).get(0) + " relationships in the graph");
+        }
+    }
+}
